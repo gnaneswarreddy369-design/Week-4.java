@@ -1,0 +1,67 @@
+import java.util.*;
+
+public class Main {
+
+    // 1. Sliding Window Pattern: Longest Substring Without Repeating Characters
+    // Time: O(N), Space: O(N)
+    public static int lengthOfLongestSubstring(String s) {
+        Map<Character, Integer> charIndexMap = new HashMap<>();
+        int maxLength = 0;
+        int left = 0;
+
+        for (int right = 0; right < s.length(); right++) {
+            char currentChar = s.charAt(right);
+            
+            // If character exists in current window, shrink window from left
+            if (charIndexMap.containsKey(currentChar)) {
+                left = Math.max(left, charIndexMap.get(currentChar) + 1);
+            }
+            
+            charIndexMap.put(currentChar, right);
+            maxLength = Math.max(maxLength, right - left + 1);
+        }
+        
+        return maxLength;
+    }
+
+    // 2. Two Pointers Pattern: Finding a target sum in a sorted array
+    // Time: O(N), Space: O(1)
+    public static int[] twoSumSorted(int[] numbers, int target) {
+        int left = 0;
+        int right = numbers.length - 1;
+
+        while (left < right) {
+            int currentSum = numbers[left] + numbers[right];
+
+            if (currentSum == target) {
+                return new int[]{left + 1, right + 1}; // 1-based index
+            } else if (currentSum < target) {
+                left++; // Increase sum by moving left pointer right
+            } else {
+                right--; // Decrease sum by moving right pointer left
+            }
+        }
+
+        return new int[]{-1, -1};
+    }
+
+    public static void main(String[] args) {
+        // Test Sliding Window
+        String inputStr = "abcabcbb";
+        System.out.println("Longest substring length for '" + inputStr + "': " 
+                           + lengthOfLongestSubstring(inputStr));
+
+        // Test Two Pointers
+        int[] sortedArray = {2, 7, 11, 15};
+        int target = 9;
+        int[] result = twoSumSorted(sortedArray, target);
+        System.out.println("Indices for target " + target + ": " 
+                           + Arrays.toString(result));
+    }
+}
+
+OUTPUT:
+Longest substring length for 'abcabcbb': 3
+Indices for target 9: [1, 2]
+
+=== Code Execution Successful ===
