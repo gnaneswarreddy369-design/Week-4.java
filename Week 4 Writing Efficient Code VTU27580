@@ -1,0 +1,32 @@
+public class Main {
+    public static void main(String[] args) {
+        
+        long startTime1 = System.currentTimeMillis();
+        
+        String result = "";
+        for (int i = 0; i < 10000; i++) {
+            result += i; // Creates thousands of temporary String objects
+        }
+        
+        long endTime1 = System.currentTimeMillis();
+        System.out.println("Inefficient Time: " + (endTime1 - startTime1) + " ms");
+
+        
+        long startTime2 = System.currentTimeMillis();
+        
+        StringBuilder builder = new StringBuilder();
+        for (int i = 0; i < 10000; i++) {
+            builder.append(i); // Reuses the internal char array
+        }
+        String efficientResult = builder.toString();
+        
+        long endTime2 = System.currentTimeMillis();
+        System.out.println("Efficient Time: " + (endTime2 - startTime2) + " ms");
+    }
+}
+
+OUTPUT:
+Inefficient Time: 84 ms
+Efficient Time: 3 ms
+
+=== Code Execution Successful ===
