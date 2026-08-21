@@ -1,0 +1,70 @@
+import java.util.concurrent.atomic.AtomicInteger;
+
+class TokenBucketRateLimiter {
+    private final int maxCapacity;
+    private final long refillIntervalMs;
+    private final AtomicInteger currentTokens;
+    private long lastRefillTimestamp;
+
+    public TokenBucketRateLimiter(int maxCapacity, long refillIntervalMs) {
+        this.maxCapacity = maxCapacity;
+        this.refillIntervalMs = refillIntervalMs;
+        this.currentTokens = new AtomicInteger(maxCapacity);
+        this.lastRefillTimestamp = System.currentTimeMillis();
+    }
+
+    // Enforce system constraint: allow or deny request based on available capacity
+    public synchronized boolean allowRequest() {
+        refillTokens();
+
+        if (currentTokens.get() > 0) {
+            currentTokens.decrementAndGet();
+            return true; // Request allowed
+        }
+        return false; // Request rejected (Constraint enforced)
+    }
+
+    private void refillTokens() {
+        long now = System.currentTimeMillis();
+        if (now - lastRefillTimestamp >= refillIntervalMs) {
+            currentTokens.set(maxCapacity);
+            lastRefillTimestamp = now;
+            System.out.println("\n--- Bucket refilled to capacity (" + maxCapacity + " tokens) ---\n");
+        }
+    }
+}
+
+public class Main {
+    public static void main(String[] args) throws InterruptedException {
+        // Hard Constraint: Maximum 3 requests allowed per 1000ms window
+        TokenBucketRateLimiter rateLimiter = new TokenBucketRateLimiter(3, 1000);
+
+        // Simulate 8 rapid requests hitting the system
+        for (int i = 1; i <= 8; i++) {
+            boolean allowed = rateLimiter.allowRequest();
+            if (allowed) {
+                System.out.println("Request #" + i + ": Processed successfully.");
+            } else {
+                System.out.println("Request #" + i + ": REJECTED (Constraint: Rate limit exceeded)");
+            }
+
+            // Pause slightly between requests
+            Thread.sleep(200);
+        }
+    }
+
+OUTPUT:
+Request #1: Processed successfully.
+Request #2: Processed successfully.
+Request #3: Processed successfully.
+Request #4: REJECTED (Constraint: Rate limit exceeded)
+Request #5: REJECTED (Constraint: Rate limit exceeded)
+
+--- Bucket refilled to capacity (3 tokens) ---
+
+Request #6: Processed successfully.
+Request #7: Processed successfully.
+Request #8: Processed successfully.
+
+=== Code Execution Successful ===
+}
